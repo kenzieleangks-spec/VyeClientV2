@@ -13,45 +13,70 @@ public class FeatureListScreen extends Screen {
     @Override
     protected void init() {
         int centerX = this.width / 2;
-        int startY = 40;
+        int startY = 20;
+        int gap = 22;
 
-        // Tombol FPS Counter
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.literal("FPS Counter: " + (VyeModClient.showFps ? "§aON" : "§cOFF")),
-                btn -> {
-                    VyeModClient.showFps = !VyeModClient.showFps;
-                    btn.setMessage(Text.literal("FPS Counter: " + (VyeModClient.showFps ? "§aON" : "§cOFF")));
-                }
-        ).dimensions(centerX - 100, startY, 200, 20).build());
+        // Kolom Kiri: HUD
+        this.addDrawableChild(toggleBtn(centerX - 155, startY, "FPS", VyeModClient.showFps, v -> VyeModClient.showFps = v));
+        this.addDrawableChild(toggleBtn(centerX - 155, startY + gap, "Ping", VyeModClient.showPing, v -> VyeModClient.showPing = v));
+        this.addDrawableChild(toggleBtn(centerX - 155, startY + gap * 2, "Coords", VyeModClient.showCoords, v -> VyeModClient.showCoords = v));
+        this.addDrawableChild(toggleBtn(centerX - 155, startY + gap * 3, "CPS", VyeModClient.showCps, v -> VyeModClient.showCps = v));
+        this.addDrawableChild(toggleBtn(centerX - 155, startY + gap * 4, "Keystrokes", VyeModClient.showKeystrokes, v -> VyeModClient.showKeystrokes = v));
+        this.addDrawableChild(toggleBtn(centerX - 155, startY + gap * 5, "Facing", VyeModClient.showFacing, v -> VyeModClient.showFacing = v));
+        this.addDrawableChild(toggleBtn(centerX - 155, startY + gap * 6, "Time", VyeModClient.showTime, v -> VyeModClient.showTime = v));
 
-        // Tombol Ping Counter
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.literal("Ping Counter: " + (VyeModClient.showPing ? "§aON" : "§cOFF")),
-                btn -> {
-                    VyeModClient.showPing = !VyeModClient.showPing;
-                    btn.setMessage(Text.literal("Ping Counter: " + (VyeModClient.showPing ? "§aON" : "§cOFF")));
-                }
-        ).dimensions(centerX - 100, startY + 30, 200, 20).build());
+        // Kolom Kanan: Utility
+        this.addDrawableChild(toggleBtn(centerX + 5, startY, "Night Vision", VyeModClient.nightVision, v -> VyeModClient.nightVision = v));
+        this.addDrawableChild(toggleBtn(centerX + 5, startY + gap, "Block Outline", VyeModClient.blockOutline, v -> VyeModClient.blockOutline = v));
+        this.addDrawableChild(toggleBtn(centerX + 5, startY + gap * 2, "Death Info", VyeModClient.deathInfo, v -> VyeModClient.deathInfo = v));
 
-        // Tombol Coords Counter
+        // Tombol halaman FPS Boost
         this.addDrawableChild(ButtonWidget.builder(
-                Text.literal("Coords Counter: " + (VyeModClient.showCoords ? "§aON" : "§cOFF")),
-                btn -> {
-                    VyeModClient.showCoords = !VyeModClient.showCoords;
-                    btn.setMessage(Text.literal("Coords Counter: " + (VyeModClient.showCoords ? "§aON" : "§cOFF")));
-                }
-        ).dimensions(centerX - 100, startY + 60, 200, 20).build());
-
-        // Tombol ke halaman FPS Boost
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.literal("§6FPS Boost (Optimization Integration)"),
+                Text.literal("§6FPS Boost"),
                 btn -> this.client.setScreen(new BoostScreen(Text.literal("FPS Boost")))
-        ).dimensions(centerX - 100, startY + 100, 200, 20).build());
+        ).dimensions(centerX + 5, startY + gap * 3, 150, 20).build());
 
-        // Tombol tutup
+        // Tombol warna Block Outline
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("§bWarna Outline"),
+                btn -> this.client.setScreen(new ColorScreen(Text.literal("Block Outline Color")))
+        ).dimensions(centerX + 5, startY + gap * 4, 150, 20).build());
+
+        // Tombol Close
         this.addDrawableChild(ButtonWidget.builder(
                 Text.literal("Close"),
-                btn -> this.close()
-        ).dimensions(centerX - 50, startY + 140, 100, 20).build());
+                btn -> {
+                    VyeModClient.saveConfig();
+                    this.close();
+                }
+        ).dimensions(centerX - 50, this.height - 30, 100, 20).build());
+    }
+
+    private ButtonWidget toggleBtn(int x, int y, String name, boolean current, java.util.function.Consumer<Boolean> setter) {
+        return ButtonWidget.builder(
+                Text.literal(name + ": " + (current ? "§aON" : "§cOFF")),
+                btn -> {
+                    boolean newVal = !getCurrent(name);
+                    setter.accept(newVal);
+                    btn.setMessage(Text.literal(name + ": " + (newVal ? "§aON" : "§cOFF")));
+                    VyeModClient.saveConfig();
+                }
+        ).dimensions(x, y, 150, 20).build();
+    }
+
+    private boolean getCurrent(String name) {
+        return switch (name) {
+            case "FPS" -> VyeModClient.showFps;
+            case "Ping" -> VyeModClient.showPing;
+            case "Coords" -> VyeModClient.showCoords;
+            case "CPS" -> VyeModClient.showCps;
+            case "Keystrokes" -> VyeModClient.showKeystrokes;
+            case "Facing" -> VyeModClient.showFacing;
+            case "Time" -> VyeModClient.showTime;
+            case "Night Vision" -> VyeModClient.nightVision;
+            case "Block Outline" -> VyeModClient.blockOutline;
+            case "Death Info" -> VyeModClient.deathInfo;
+            default -> false;
+        };
     }
 }
